@@ -1,4 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
+import {render} from 'lit'
 import english from '../../lang/en.json'
 import simplifiedChinese from '../../lang/zh_CN.json'
 import '../../src/dayjs_locales.js'
@@ -6,6 +7,7 @@ import '../../src/components/GrampsjsLogin.js'
 import {GrampsJs} from '../../src/GrampsJs.js'
 import {getFrontendStrings} from '../../src/strings.js'
 import {GrampsjsAppStateMixin} from '../../src/mixins/GrampsjsAppStateMixin.js'
+import {GrampsjsViewSettingsUser} from '../../src/views/GrampsjsViewSettingsUser.js'
 import {prettyTimeDiffTimestamp} from '../../src/util.js'
 
 describe('Simplified Chinese frontend translations', () => {
@@ -90,6 +92,39 @@ describe('Simplified Chinese frontend translations', () => {
     expect(onError.mock.calls[1][0].detail.message).toBe(
       '未指定 OIDC 身份提供商'
     )
+  })
+
+  it('renders signed-in settings with frontend and Gramps translations', () => {
+    const view = new GrampsjsViewSettingsUser()
+    view.appState = {
+      i18n: {
+        lang: 'zh_CN',
+        strings: {...simplifiedChinese, _Save: '保存(_S)', 'Full Name': '全名'},
+      },
+      settings: {lang: 'zh_CN'},
+      treeConfig: {},
+    }
+    view._userInfo = {name: 'user', full_name: '测试用户', role: 4}
+    const container = document.createElement('div')
+
+    render(view.renderContent(), container)
+
+    const headings = [...container.querySelectorAll('h3')].map(el =>
+      el.textContent.trim()
+    )
+    expect(headings).toEqual(
+      expect.arrayContaining(['修改用户名', '修改全名', '访问令牌', '选择语言'])
+    )
+    expect(
+      [...container.querySelectorAll('md-outlined-button')]
+        .map(el => el.textContent.trim())
+        .filter(label => label === '保存')
+    ).toHaveLength(2)
+    expect(
+      container
+        .querySelector('grampsjs-collapsible-section')
+        .getAttribute('heading')
+    ).toBe('账户')
   })
 
   it('translates known errors without changing arbitrary server messages', () => {
