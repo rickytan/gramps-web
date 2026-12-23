@@ -227,6 +227,15 @@ describe('plugin translations', () => {
     expect(translate('a', 'Hello')).toBe('Hello')
     expect(translate('unknown', '_Hello', {})).toBe('Hello')
   })
+
+  it('removes Chinese accelerators from plugin and app translations', () => {
+    registerPlugin('a')
+    setTranslations('a', {zh_CN: {Open: '打开（_O）'}})
+    const i18n = {lang: 'zh_CN', strings: {_Bookmarks: '书签(_B)'}}
+
+    expect(translate('a', 'Open', i18n)).toBe('打开')
+    expect(translate('a', '_Bookmarks', i18n)).toBe('书签')
+  })
 })
 
 describe('plugin host', () => {
@@ -736,7 +745,10 @@ describe('developer mode', () => {
 describe('plugin SDK mixin', () => {
   class TestElement extends GrampsjsPluginMixin(LitElement) {
     static get translations() {
-      return {de: {Hello: 'Hallo', 'Hi %s': 'Hallo %s'}}
+      return {
+        de: {Hello: 'Hallo', 'Hi %s': 'Hallo %s'},
+        zh_CN: {Open: '打开（_O）'},
+      }
     }
   }
   window.customElements.define('test-plugin-sdk-element', TestElement)
@@ -762,6 +774,12 @@ describe('plugin SDK mixin', () => {
   it('strips the mnemonic underscore', () => {
     const el = create({lang: 'en', strings: {_People: '_People'}})
     expect(el._('_People')).toBe('People')
+  })
+
+  it('strips Chinese accelerators in plugin and app strings', () => {
+    const el = create({lang: 'zh_CN', strings: {_Bookmarks: '书签(_B)'}})
+    expect(el._('Open')).toBe('打开')
+    expect(el._('_Bookmarks')).toBe('书签')
   })
 
   it('translates with a context, falling back to the plain string', () => {

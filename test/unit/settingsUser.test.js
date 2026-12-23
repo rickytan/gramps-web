@@ -22,7 +22,7 @@ const makeElement = ({
   fullNameField.value = fullName
   shadowRoot.append(usernameField, fullNameField)
 
-  element.appState = {apiPut}
+  element.appState = {apiPut, i18n: {strings: {}}}
   element._userInfo = {name: currentUsername, full_name: currentFullName}
   element._fetchOwnUserDetails = vi.fn().mockResolvedValue()
   vi.spyOn(element, 'dispatchEvent')
@@ -128,6 +128,43 @@ describe('user profile settings', () => {
     expect(element.error).toBe(true)
     expect(element._errorMessage).toBe('This user name is already in use')
     expect(element._fetchOwnUserDetails).not.toHaveBeenCalled()
+  })
+
+  it('translates username validation, conflict, and success messages', async () => {
+    const {element, apiPut} = makeElement({
+      username: ' ',
+      fullName: 'Old Full Name',
+    })
+    element.appState.i18n.strings = {
+      'Username cannot be empty': '用户名不能为空',
+      'This user name is already in use': '这个用户名已被使用',
+      'Username successfully updated': '用户名已成功更新',
+    }
+
+    await element._changeUsername()
+    expect(element.dispatchEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'grampsjs:error',
+        detail: {message: '用户名不能为空'},
+      })
+    )
+
+    element.shadowRoot.getElementById('change-username').value = 'taken'
+    apiPut.mockResolvedValueOnce({
+      error: 'Conflict',
+      errorDetail: {status: 409},
+    })
+    await element._changeUsername()
+    expect(element._errorMessage).toBe('这个用户名已被使用')
+
+    element.shadowRoot.getElementById('change-username').value = 'available'
+    await element._changeUsername()
+    expect(element.dispatchEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'grampsjs:notification',
+        detail: {message: '用户名已成功更新'},
+      })
+    )
   })
 })
 

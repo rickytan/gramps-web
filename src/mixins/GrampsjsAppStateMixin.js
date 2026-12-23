@@ -3,7 +3,7 @@ A mixin for components that have appState as a property.
 Also makes them translatable.
 */
 
-import {contextKey} from '../strings.js'
+import {contextKey, stripAccelerator} from '../strings.js'
 
 export const GrampsjsAppStateMixin = superClass =>
   class extends superClass {
@@ -47,7 +47,7 @@ export const GrampsjsAppStateMixin = superClass =>
       if (s in strings) {
         t = strings[s]
       }
-      t = t.replace('_', '')
+      t = stripAccelerator(t)
       for (let i = 0; i <= args.length; i += 1) {
         t = t.replace('%s', args[i])
       }

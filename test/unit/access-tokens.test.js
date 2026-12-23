@@ -490,4 +490,13 @@ describe('multiple-token scopes', () => {
       new Date(Date.UTC(2026, 9, 1, 10)).toLocaleString()
     )
   })
+
+  it('formats timestamps in the selected language', () => {
+    const element = createTokens()
+    element.appState.i18n.lang = 'zh_CN'
+
+    expect(element._formatDate('2026-10-01T10:00:00')).to.equal(
+      new Date(Date.UTC(2026, 9, 1, 10)).toLocaleString('zh-CN')
+    )
+  })
 })

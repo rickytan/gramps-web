@@ -33,6 +33,13 @@ describe('_p', () => {
   })
 })
 
+describe('_', () => {
+  it('removes Chinese gettext accelerators before substituting arguments', () => {
+    const element = withStrings({'Undo %s': '撤销(_U) %s'})
+    expect(element._('Undo %s', '修订')).toBe('撤销 修订')
+  })
+})
+
 describe('contextKey', () => {
   it('joins context and message with the gettext separator', () => {
     expect(contextKey('calendar', 'Julian')).toBe('calendar\u0004Julian')

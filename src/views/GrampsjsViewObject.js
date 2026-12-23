@@ -647,8 +647,9 @@ export class GrampsjsViewObject extends GrampsjsView {
             family.mother_handle === personHandle
           ) {
             fireEvent(this, 'grampsjs:error', {
-              message:
-                'Cannot add person as child of a family they are already a parent of.',
+              message: this._(
+                'Cannot add person as child of a family they are already a parent of.'
+              ),
             })
             return
           }
@@ -658,7 +659,7 @@ export class GrampsjsViewObject extends GrampsjsView {
           )
           if (alreadyChild) {
             fireEvent(this, 'grampsjs:error', {
-              message: 'Person is already a child in this family.',
+              message: this._('Person is already a child in this family.'),
             })
             return
           }

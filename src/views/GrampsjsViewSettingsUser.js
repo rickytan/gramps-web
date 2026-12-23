@@ -383,7 +383,7 @@ export class GrampsjsViewSettingsUser extends GrampsjsView {
           value="${this._userInfo?.name || ''}"
         ></md-filled-text-field>
         <md-outlined-button @click="${this._changeUsername}">
-          ${this._('Save')}
+          ${this._('_Save')}
         </md-outlined-button>
       </p>
     `
@@ -399,7 +399,7 @@ export class GrampsjsViewSettingsUser extends GrampsjsView {
           supporting-text="${this._idpHint()}"
         ></md-filled-text-field>
         <md-outlined-button @click="${this._changeFullName}">
-          ${this._('Save')}
+          ${this._('_Save')}
         </md-outlined-button>
       </p>
     `
@@ -476,7 +476,7 @@ export class GrampsjsViewSettingsUser extends GrampsjsView {
     const token = await this.appState.refreshTokenIfNeeded()
     if (!token) {
       fireEvent(this, 'grampsjs:error', {
-        message: 'No valid session token available',
+        message: this._('No valid session token available'),
       })
       return
     }
@@ -488,7 +488,7 @@ export class GrampsjsViewSettingsUser extends GrampsjsView {
       }, 2000)
     } catch {
       fireEvent(this, 'grampsjs:error', {
-        message: 'Failed to copy token to clipboard',
+        message: this._('Failed to copy token to clipboard'),
       })
     }
   }
@@ -504,7 +504,7 @@ export class GrampsjsViewSettingsUser extends GrampsjsView {
     const username = usernameField.value.trim()
     if (!username) {
       fireEvent(this, 'grampsjs:error', {
-        message: 'Username cannot be empty',
+        message: this._('Username cannot be empty'),
       })
       return
     }
@@ -522,13 +522,13 @@ export class GrampsjsViewSettingsUser extends GrampsjsView {
       const isConflict = data.errorDetail?.status === 409
       this._setUserUpdateError(
         data,
-        isConflict ? 'This user name is already in use' : undefined
+        isConflict ? this._('This user name is already in use') : undefined
       )
       return
     }
     this.error = false
     fireEvent(this, 'grampsjs:notification', {
-      message: 'Username successfully updated',
+      message: this._('Username successfully updated'),
     })
 
     await this._fetchOwnUserDetails()
@@ -555,7 +555,7 @@ export class GrampsjsViewSettingsUser extends GrampsjsView {
     }
     this.error = false
     fireEvent(this, 'grampsjs:notification', {
-      message: 'Full name successfully updated',
+      message: this._('Full name successfully updated'),
     })
 
     await this._fetchOwnUserDetails()
@@ -578,7 +578,7 @@ export class GrampsjsViewSettingsUser extends GrampsjsView {
       return
     }
     fireEvent(this, 'grampsjs:notification', {
-      message: 'E-mail successfully updated',
+      message: this._('E-mail successfully updated'),
     })
 
     form.value = ''
@@ -617,7 +617,7 @@ export class GrampsjsViewSettingsUser extends GrampsjsView {
             storeRefreshToken(data.data.refresh_token)
           }
           fireEvent(this, 'grampsjs:notification', {
-            message: 'Password successfully updated',
+            message: this._('Password successfully updated'),
           })
           formOldPw.value = ''
           formNewPw.value = ''

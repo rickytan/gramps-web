@@ -1,4 +1,4 @@
-import {describe, it, expect} from 'vitest'
+import {describe, it, expect, afterEach, vi} from 'vitest'
 import {render, html} from 'lit'
 import {
   translate,
@@ -31,6 +31,7 @@ import {
   toWritableObject,
   taskErrorMessage,
   textDirection,
+  getBrowserLanguage,
 } from '../../src/util.js'
 
 // Helpers
@@ -86,6 +87,14 @@ describe('translate', () => {
 
   it('strips leading underscore', () => {
     expect(translate(strings, '_Save')).to.equal('Guardar')
+  })
+
+  it('removes Chinese gettext accelerator markers', () => {
+    expect(translate({_Save: '保存(_S)'}, '_Save')).to.equal('保存')
+    expect(translate({_Open: '打开（_O）'}, '_Open')).to.equal('打开')
+    expect(
+      translate({_Save: '保存(_S) path_with_underscores'}, '_Save')
+    ).to.equal('保存 path_with_underscores')
   })
 
   it('returns key itself if not in strings', () => {
@@ -843,5 +852,32 @@ describe('textDirection', () => {
     expect(textDirection('de_AT')).toBe('ltr')
     expect(textDirection('')).toBe('ltr')
     expect(textDirection(undefined)).toBe('ltr')
+  })
+})
+
+describe('getBrowserLanguage', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it.each([
+    ['zh-CN', 'zh_CN'],
+    ['zh-Hans', 'zh_CN'],
+    ['zh-Hans-CN', 'zh_CN'],
+    ['zh-hans-cn', 'zh_CN'],
+    ['zh-Hans-HK', 'zh_CN'],
+    ['zh-SG', 'zh_CN'],
+    ['zh', 'zh_CN'],
+    ['zh-TW', 'zh_TW'],
+    ['zh-Hant', 'zh_TW'],
+    ['zh-Hant-TW', 'zh_TW'],
+    ['zh-Hant-CN', 'zh_TW'],
+    ['zh-HK', 'zh_HK'],
+    ['zh-Hant-HK', 'zh_HK'],
+    ['zh-MO', 'zh_HK'],
+    ['en-US', 'en'],
+    ['pt-BR', 'pt_BR'],
+    ['xx-YY', null],
+  ])('maps browser language %s to %s', (language, expected) => {
+    vi.stubGlobal('navigator', {language})
+    expect(getBrowserLanguage()).toBe(expected)
   })
 })

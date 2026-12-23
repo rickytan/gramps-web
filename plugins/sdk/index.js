@@ -10,6 +10,10 @@ strings without one fall back to the app's strings, then to the key itself.
 // Matches contextKey() in the app's strings.js
 const contextKey = (context, message) => `${context}\u0004${message}`
 
+// The SDK is published independently; keep this in sync with the app helper.
+const stripAccelerator = text =>
+  text.replace(/[ \t]*(?:\(_[a-z0-9]\)|（_[a-z0-9]）)|_/i, '')
+
 export const GrampsjsPluginMixin = superClass =>
   class extends superClass {
     static get properties() {
@@ -54,7 +58,7 @@ export const GrampsjsPluginMixin = superClass =>
       if (s === undefined) {
         return ''
       }
-      let t = (this._translate(s) ?? s).replace('_', '')
+      let t = stripAccelerator(this._translate(s) ?? s)
       for (let i = 0; i <= args.length; i += 1) {
         t = t.replace('%s', args[i])
       }

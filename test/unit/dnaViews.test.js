@@ -244,6 +244,21 @@ describe('GrampsjsDnaMatchTable', () => {
 })
 
 describe('GrampsjsViewDnaMatches', () => {
+  it('uses the translated title when editing a match', () => {
+    const view = new GrampsjsViewDnaMatches()
+    view.appState = {i18n: {strings: {'Edit Match': '编辑 DNA 匹配'}}}
+    const onEdit = vi.fn()
+    view.addEventListener('edit-mode:on', onEdit)
+
+    view._handleClickEdit()
+
+    expect(onEdit).toHaveBeenCalledOnce()
+    expect(onEdit.mock.calls[0][0].detail).toEqual({
+      title: '编辑 DNA 匹配',
+      saveButton: true,
+    })
+  })
+
   it('deletes only the DNA association with the match', async () => {
     const view = new GrampsjsViewDnaMatches()
     const person = {

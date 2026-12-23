@@ -473,7 +473,7 @@ class GrampsjsLogin extends GrampsjsAppStateMixin(LitElement) {
 
   async _submitOIDCLogin(providerId) {
     if (!providerId) {
-      this._showError('No OIDC provider specified')
+      this._showError(this._('No OIDC provider specified'))
       return
     }
     this._oidcProvider = providerId
@@ -490,7 +490,7 @@ class GrampsjsLogin extends GrampsjsAppStateMixin(LitElement) {
 
     const userField = this.shadowRoot.getElementById('username')
     if (userField.value === '') {
-      this._showError('Username must not be empty.')
+      this._showError(this._('Username must not be empty.'))
       return
     }
     const res = await apiResetPassword(

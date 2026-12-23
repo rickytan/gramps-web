@@ -208,7 +208,7 @@ export class GrampsjsViewDnaMatches extends GrampsjsViewDnaBase {
 
   _handleClickEdit() {
     fireEvent(this, 'edit-mode:on', {
-      title: 'Edit Match',
+      title: this._('Edit Match'),
       saveButton: true,
     })
     this.edit = true

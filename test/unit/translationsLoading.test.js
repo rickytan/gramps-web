@@ -1,11 +1,11 @@
 import {describe, it, expect, vi} from 'vitest'
 import {GrampsJs} from '../../src/GrampsJs.js'
-import {grampsStrings} from '../../src/strings.js'
+import {getFrontendStrings, grampsStrings} from '../../src/strings.js'
 import {LOADING_STATE_READY} from '../../src/routing.js'
 
 vi.mock('../../src/strings.js', async importOriginal => ({
   ...(await importOriginal()),
-  getFrontendStrings: async () => ({}),
+  getFrontendStrings: vi.fn(async () => ({})),
 }))
 
 const ok = lang => ({
@@ -84,6 +84,23 @@ describe('loading the translations', () => {
     update(app)
     await settle()
     expect(app.appState.apiPost).toHaveBeenCalledTimes(1)
+  })
+
+  it('preserves frontend fallbacks when backend translations override them', async () => {
+    const fallback = {Error: '错误', Details: '详情'}
+    getFrontendStrings.mockResolvedValueOnce(fallback)
+    const app = makeApp({
+      lang: 'zh_CN',
+      response: () => ({data: [{original: 'Error', translation: '后端错误'}]}),
+    })
+
+    await app._loadStrings(['Error'], 'zh_CN')
+
+    expect(app.appState.i18n.strings).toEqual({
+      Error: '后端错误',
+      Details: '详情',
+    })
+    expect(fallback).toEqual({Error: '错误', Details: '详情'})
   })
 
   it('loads a new language', async () => {

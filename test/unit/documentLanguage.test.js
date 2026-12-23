@@ -26,6 +26,12 @@ describe('document language', () => {
     expect(document.documentElement.dir).toBe('ltr')
   })
 
+  it('declares Simplified Chinese on the document', () => {
+    applyLanguage('zh_CN')
+    expect(document.documentElement.lang).toBe('zh-CN')
+    expect(document.documentElement.dir).toBe('ltr')
+  })
+
   it('keeps the page as it is without a language setting', () => {
     applyLanguage('')
     expect(document.documentElement.lang).toBe('en')
