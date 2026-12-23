@@ -54,7 +54,7 @@ export const frontendLanguages = [
   'zh_TW',
 ]
 
-// will hold the f'ro'ntend strings by language code
+// Cache frontend strings and any Gramps fallbacks needed before sign-in.
 const frontendStrings = {}
 
 export async function getFrontendStrings(lang) {
@@ -66,6 +66,11 @@ export async function getFrontendStrings(lang) {
     } catch {}
   }
   return frontendStrings[lang] ?? {}
+}
+
+// Gramps uses underscores for keyboard accelerators, sometimes in parentheses.
+export function stripAccelerator(text) {
+  return text.replace(/[ \t]*(?:\(_[a-z0-9]\)|（_[a-z0-9]）)|_/i, '')
 }
 
 // The key of a Gramps string with a message context (msgctxt). The backend

@@ -55,7 +55,7 @@ import {
 } from '@mdi/js'
 import {renderIconSvg, ringsIconPath} from './icons.js'
 import './components/GrampsjsIcon.js'
-import {frontendLanguages} from './strings.js'
+import {frontendLanguages, stripAccelerator} from './strings.js'
 import {getSymbols} from './symbols.js'
 import {familyProfileName, personName, personProfileName} from './personName.js'
 
@@ -85,9 +85,9 @@ export function translate(strings, s) {
     return ''
   }
   if (s in strings) {
-    return strings[s].replace('_', '')
+    return stripAccelerator(strings[s])
   }
-  return s.replace('_', '')
+  return stripAccelerator(s)
 }
 
 // Handles of a person's own events and of the events of the families the
@@ -708,6 +708,19 @@ export function getBrowserLanguage() {
   const browserLang = navigator.language.replaceAll('-', '_')
   if (frontendLanguages.includes(browserLang)) {
     return browserLang
+  }
+  const [language, ...subtags] = browserLang.toLowerCase().split('_')
+  if (language === 'zh') {
+    // Chinese has no language-only catalog; an explicit script takes priority.
+    if (subtags.includes('hans')) return 'zh_CN'
+    if (subtags.includes('hant')) {
+      return subtags.includes('hk') || subtags.includes('mo')
+        ? 'zh_HK'
+        : 'zh_TW'
+    }
+    if (subtags.includes('hk') || subtags.includes('mo')) return 'zh_HK'
+    if (subtags.includes('tw')) return 'zh_TW'
+    return 'zh_CN'
   }
   if (frontendLanguages.includes(browserLang.split('_')[0])) {
     return browserLang.split('_')[0]

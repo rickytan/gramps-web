@@ -42,8 +42,9 @@ Gramps Web is built on [Gramps](https://gramps-project.org), the open-source gen
 ### Keep control of your data
 
 - **No lock-in:** import from and export to GEDCOM and Gramps XML, and download all your data, media and user accounts at any time.
-- **Use it anywhere:** works on phones, tablets and computers, can be installed as an app, and is available in more than 50 languages.
+- **Use it anywhere:** works on phones, tablets and computers, can be installed as an app, and is available in more than 50 languages, including Simplified Chinese.
 
+The interface initially follows your browser language when supported. You can change it in **User settings**; translations of Gramps terminology are provided by the connected server, with Simplified Chinese fallbacks for labels needed before sign-in.
 
 ## Do I need Gramps Desktop?
 

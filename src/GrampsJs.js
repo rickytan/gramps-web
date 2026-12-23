@@ -1104,7 +1104,13 @@ export class GrampsJs extends LitElement {
   }
 
   _handleError(e) {
-    const {message, silent = false, source = 'api', detail = {}} = e.detail
+    const {
+      message: originalMessage,
+      silent = false,
+      source = 'api',
+      detail = {},
+    } = e.detail
+    const message = this._translateKnownMessage(originalMessage)
     this.appState.addNotification({type: 'error', message, source, detail})
     if (!silent) {
       this._showMessage(`${this._('Error')}: ${message}`, {
@@ -1115,6 +1121,15 @@ export class GrampsJs extends LitElement {
         dismissible: true,
       })
     }
+  }
+
+  _translateKnownMessage(message) {
+    const strings = this.appState?.i18n?.strings
+    return typeof message === 'string' &&
+      strings &&
+      Object.prototype.hasOwnProperty.call(strings, message)
+      ? this._(message)
+      : message
   }
 
   // detail: {message, action, timeout, dismissible}, see grampsjs-snackbar
@@ -1236,7 +1251,7 @@ export class GrampsJs extends LitElement {
       )
       if (frontendLanguages.includes(lang)) {
         const additionalStrings = await getFrontendStrings(lang)
-        _strings = Object.assign(additionalStrings, _strings)
+        _strings = {...additionalStrings, ..._strings}
       }
       this._updateAppState({i18n: {strings: _strings, lang}})
     }
@@ -1252,7 +1267,7 @@ export class GrampsJs extends LitElement {
   }
 
   _showError(msg) {
-    this._showMessage(`${this._('Error')}: ${msg}`)
+    this._showMessage(`${this._('Error')}: ${this._translateKnownMessage(msg)}`)
   }
 
   _showMessage(message, options = {}) {

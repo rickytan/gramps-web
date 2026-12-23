@@ -11,7 +11,7 @@ import {mdiCheck, mdiContentCopy} from '@mdi/js'
 
 import {sharedStyles} from '../SharedStyles.js'
 import {GrampsjsAppStateMixin} from '../mixins/GrampsjsAppStateMixin.js'
-import {fireEvent} from '../util.js'
+import {fireEvent, intlLocale} from '../util.js'
 import './GrampsjsIcon.js'
 
 // Scopes with `multiple` hold several labelled tokens per user, one per
@@ -238,7 +238,10 @@ export class GrampsjsAccessTokens extends GrampsjsAppStateMixin(LitElement) {
       return ''
     }
     const date = parseUtcDate(value)
-    return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
+    const lang = this.appState?.i18n?.lang || this.appState?.settings?.lang
+    return Number.isNaN(date.getTime())
+      ? value
+      : date.toLocaleString(lang ? intlLocale(lang) : undefined)
   }
 
   _setState(scope, state) {
@@ -505,7 +508,7 @@ export class GrampsjsAccessTokens extends GrampsjsAppStateMixin(LitElement) {
       this._createdTokenCopied = true
     } catch {
       fireEvent(this, 'grampsjs:error', {
-        message: 'Failed to copy token to clipboard',
+        message: this._('Failed to copy token to clipboard'),
       })
     }
   }
