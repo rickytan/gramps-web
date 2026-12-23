@@ -7,6 +7,7 @@ routed at /plugin/<key>/<view> and its element names start with `<key>-`.
 */
 
 import {fireEvent} from '../util.js'
+import {stripAccelerator} from '../strings.js'
 
 // Lowercase words joined by single hyphens, usable as an element name prefix
 const KEY_PATTERN = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/
@@ -70,7 +71,7 @@ export function setTranslations(key, translations) {
 export function translate(key, s, i18n = {}) {
   const own = plugins.get(key)?.translations?.[i18n.lang] ?? {}
   const t = own[s] ?? i18n.strings?.[s] ?? s
-  return t.replace('_', '')
+  return stripAccelerator(t)
 }
 
 function checkElement(key, {name, tag} = {}) {

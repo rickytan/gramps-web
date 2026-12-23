@@ -22,6 +22,7 @@ import {
   frontendLanguages,
   getFrontendStrings,
   grampsStrings,
+  stripAccelerator,
 } from './strings.js'
 import {
   fireEvent,
@@ -1429,8 +1430,7 @@ export class GrampsJs extends LitElement {
     if (t in this.appState.i18n.strings) {
       t = this.appState.i18n.strings[t]
     }
-    t = t.replace('_', '')
-    return t
+    return stripAccelerator(t)
   }
 
   _updateAppState(obj) {

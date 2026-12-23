@@ -163,4 +163,14 @@ describe('Simplified Chinese frontend translations', () => {
       expect.arrayContaining(['编辑', '家谱', '书签', '人物', '媒体对象'])
     )
   })
+
+  it('removes backend accelerator markers in the root interface', () => {
+    const app = Object.create(GrampsJs.prototype)
+    app.appState = {
+      i18n: {strings: {_Bookmarks: '书签(_B)', _Open: '打开（_O）'}},
+    }
+
+    expect(app._('_Bookmarks')).toBe('书签')
+    expect(app._('_Open')).toBe('打开')
+  })
 })
